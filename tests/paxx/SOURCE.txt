@@ -1,3 +1,3 @@
 Copied unmodified (GPL-3.0) so the test can parse tags exactly as the printer does:
 - filament_protocol.py       Snapmaker/u1-klipper
-- filament_protocol_ndef.py  paxx12-snapmaker-u1/SnapmakerU1-Extended-Firmware @ 7a94b56, overlays/firmware-extended/13-patch-rfid
+- filament_protocol_ndef.py, spoollink.py  paxx12-snapmaker-u1/SnapmakerU1-Extended-Firmware @ 7a94b56, overlays/firmware-extended/13-patch-rfid, 38-feature-spoollink
