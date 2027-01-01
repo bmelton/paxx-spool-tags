@@ -158,7 +158,7 @@ def main():
     assert r.err_code == 0 and len(r.out_param) == 540 and r.out_param[16:19] == [3, 0, 0xFE]
 
     # write, with the tag leaving part way through the first pass
-    data = stw.spool_json("Sunlu", "PLA", "Silk", "D4AF37", weight=1000)
+    data = stw.spool_json("Sunlu", "PLA", "Silk", "D4AF37", weight=1000, td=4.2)
     w.armed[0] = job = stw.new_arm(stw.ndef_bytes(data), data)
     fm._FM175XXReader__card_info_read_flag = 1            # the reader is scanning head 1 only
     fm.budget = 8
@@ -177,7 +177,7 @@ def main():
     assert w._guard(fm)
     w.peek[0] = {"at": 100.0, "answered": False}
     r = read_all()
-    assert w.looked[0]["spool"]["type"] == "PLA" and w.looked[0]["uid"] == "04A1B2C3D4E5F6"
+    assert w.looked[0]["spool"]["type"] == "PLA" and w.looked[0]["spool"]["td"] == 4.2 and w.looked[0]["uid"] == "04A1B2C3D4E5F6"
     assert r.out_param == [0] * 540
     fm._FM175XXReader__card_info_deal_cb(0, 0, 0, 0, r.out_param)
     assert passed == [], "a look reached the printer"
