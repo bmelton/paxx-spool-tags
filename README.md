@@ -20,6 +20,8 @@ Needs Paxx with **Snapmaker Components > Filament Detection = Snapmaker**, and S
 
     ./install.sh <printer-ip>        # root password: snapmaker
 
+On Windows, follow [WINDOWS.md](WINDOWS.md) instead.
+
 This restarts Klipper and Moonraker, so it stops if the printer is printing or can't be asked
 (`FORCE=1 ./install.sh <printer-ip>` skips that check).
 
