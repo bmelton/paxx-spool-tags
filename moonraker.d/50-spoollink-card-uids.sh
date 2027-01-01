@@ -1,4 +1,4 @@
-# Quick test: mount the patched spoollink.py (reads Spool Tags' card_uids too) over Paxx's own before
+# Mount the patched spoollink.py (reads Spool Tags' card_uids too) over Paxx's own before
 # Moonraker starts. Sourced by /etc/init.d/S61moonraker. Remove this file to go back to stock.
 case "$1" in start|restart)
     src=/oem/printer_data/config/extended/moonraker/spoollink.patched.py

@@ -5,7 +5,7 @@
 #   RFID_WRITE_TEST CHANNEL=0 UID=04A1B2C3D4E5F6 [PAGE=39]
 #                                     write a test pattern to one user page, read it back,
 #                                     put the original 4 bytes back and read that back too
-#   RFID_ARM_SPOOL CHANNEL=0 [BRAND= TYPE= SUBTYPE= COLOR= TEMP= BED= WEIGHT= COST= OVERWRITE=1 SECONDS=180]
+#   RFID_ARM_SPOOL CHANNEL=0 [BRAND= TYPE= SUBTYPE= COLOR= TEMP= BED= WEIGHT= COST= TD= OVERWRITE=1 SECONDS=180]
 #                                     write a spool tag as it turns past the reader (during preload)
 #   RFID_DISARM CHANNEL=0             stop waiting
 #   RFID_PEEK CHANNEL=0               look at the tag on a head without telling anything: the result
@@ -149,7 +149,7 @@ def material_temps(material):
     return MATERIAL_TEMPS.get(m)
 
 
-def spool_json(brand, material, subtype, rgba, temp=None, bed=None, weight=None, cost=None):
+def spool_json(brand, material, subtype, rgba, temp=None, bed=None, weight=None, cost=None, td=None):
     """The OpenSpool fields for one spool. Raises ValueError for anything that can't be written."""
     brand = "" if (brand or "").strip().upper() == "NONE" else brand
     subtype = "" if (subtype or "").strip().upper() == "NONE" else subtype
@@ -186,6 +186,11 @@ def spool_json(brand, material, subtype, rgba, temp=None, bed=None, weight=None,
         if not 0 < cost < 100000:
             raise ValueError("cost %s isn't a spool price" % cost)
         d["cost"] = int(cost) if cost == int(cost) else cost   # what the spool cost, your currency
+    if td:
+        td = round(float(td), 1)
+        if not 0.1 <= td <= 100:
+            raise ValueError("TD %s isn't a HueForge TD (0.1-100 mm)" % td)
+        d["td"] = int(td) if td == int(td) else td      # HueForge transmission distance, in mm
     return d
 
 
@@ -747,19 +752,23 @@ class RfidRwTest:
                               gcmd.get_int('TEMP', 0, minval=0, maxval=350) or None,
                               gcmd.get_int('BED', 0, minval=0, maxval=120) or None,
                               gcmd.get_int('WEIGHT', 0, minval=0, maxval=10000) or None,
-                              self._cost(gcmd))
+                              self._cost(gcmd), self._number(gcmd, 'TD', "TD= must be a number, like 4.2"))
         except ValueError as e:
             raise gcmd.error("Head %d: %s" % (ch + 1, e))
 
     @staticmethod
-    def _cost(gcmd):
-        v = gcmd.get('COST', None)
+    def _number(gcmd, param, why):
+        v = gcmd.get(param, None)
         if not v:
             return None
         try:
             return float(v)
         except ValueError:
-            raise gcmd.error("COST= must be a number, like 24.99")
+            raise gcmd.error(why)
+
+    @staticmethod
+    def _cost(gcmd):
+        return RfidRwTest._number(gcmd, 'COST', "COST= must be a number, like 24.99")
 
     def cmd_arm_spool(self, gcmd):
         ch = gcmd.get_int('CHANNEL', minval=0, maxval=CHANNELS - 1)

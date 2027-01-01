@@ -1,0 +1,4 @@
+Copied unmodified from LayerLabAU/bespok3d-plugins @ 957c468:
+- spool_tags_writer.py  Spool Tags Writer 1.0.7 (spool-tags-writer/files/klipper/extras)
+- quiet_cover.py        Quiet Cover (quiet-cover/files/klipper/extras)
+paxx_ntag_hooks.py is ours.

@@ -1,4 +1,4 @@
-"""Quick test patch for Paxx's spoollink.py: also read card_uids as the JSON list LayerLab's Spool
+"""Patch for Paxx's spoollink.py: also read card_uids as the JSON list LayerLab's Spool
 Tags plugin (and Bespok3d's Spoolman Bridge) write, not only Paxx's comma-separated hex.
 Usage: python3 -I patch_spoollink.py <spoollink.py>   (edits in place; safe to run twice)"""
 import sys
