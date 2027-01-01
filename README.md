@@ -16,24 +16,50 @@ add-on. Run the tests, which use an emulated NTAG215, before changing anything:
 
 ## Install
 
-Needs Paxx with **Snapmaker Components > Filament Detection = Snapmaker**, and SSH enabled.
+The same steps work on Windows 10 and 11, Mac and Linux. There's nothing to install on your computer:
+it only needs `ssh`, which comes with all three. The installer runs on the printer.
 
-    ./install.sh <printer-ip>        # root password: snapmaker
+1. Get the printer ready:
+   - It runs Paxx, with **Filament Detection** set to **Snapmaker** at
+     `http://<printer-ip>/firmware-config/`, under **Snapmaker Components**.
+   - SSH is on: **Settings > Maintenance > Root Access** on the printer's screen.
+   - Nothing is printing. The install restarts Klipper.
+2. Open a terminal (PowerShell on Windows) and run this, with your printer's IP address in place of
+   `<printer-ip>`:
 
-On Windows, follow [WINDOWS.md](WINDOWS.md) instead.
+       ssh root@<printer-ip> "curl -fsSL https://github.com/bmelton/paxx-spool-tags/releases/latest/download/paxx-spool-tags.tar.gz | tar xzf - -C /tmp && sh /tmp/paxx-spool-tags/install.sh"
 
-This restarts Klipper and Moonraker, so it stops if the printer is printing or can't be asked
-(`FORCE=1 ./install.sh <printer-ip>` skips that check).
+   The first time you connect, it asks whether to continue: type `yes`. Then it asks for the printer's
+   root password, which is `snapmaker` unless you changed it. Nothing shows as you type it.
 
-It turns on `/oem/.debug` persistence and adds two start hooks: one loads `.py` files from
+It's done when it prints `Installed.` It stops without changing anything if the printer is printing,
+or if it can't tell.
+
+**Firmware upgrades remove the install.** Run the same command again afterwards.
+
+If the printer has no internet access, download
+[paxx-spool-tags.tar.gz](https://github.com/bmelton/paxx-spool-tags/releases/latest/download/paxx-spool-tags.tar.gz)
+on your computer and, from that folder, copy it over and install it:
+
+    scp paxx-spool-tags.tar.gz root@<printer-ip>:/tmp/
+    ssh root@<printer-ip> "tar xzf /tmp/paxx-spool-tags.tar.gz -C /tmp && sh /tmp/paxx-spool-tags/install.sh"
+
+From a clone of this repo on a Mac or Linux, `./install.sh <printer-ip>` does it all in one step.
+If Klipper won't start, `FORCE=1` in front of `sh` or `./install.sh` skips the printing check.
+
+If `ssh` says `REMOTE HOST IDENTIFICATION HAS CHANGED`, the printer was reset or its IP address now
+belongs to something else. If you're sure it's your printer, run `ssh-keygen -R <printer-ip>` and try
+again.
+
+The installer turns on `/oem/.debug` persistence and adds two start hooks: one loads `.py` files from
 `extended/klipper/extras/` into Klipper, the other mounts a patched `spoollink.py` so Paxx finds
-spools by the tag IDs Spool Tags saves in Spoolman. Firmware upgrades remove these; run it again
-afterwards.
+spools by the tag IDs Spool Tags saves in Spoolman.
 
 Tags: NTAG215 or NTAG216 (NTAG213 is too small).
 
 ## Layout
 
+- `install.sh` - the installer; runs on the printer
 - `klipper/` - Klipper modules and config; `klipper/extras/SOURCE.txt` says where LayerLab's came from
 - `klipper.d/50-user-extras.sh` - start hook that loads user Klipper extras
 - `moonraker/patch_spoollink.py` - the spoollink patch; `moonraker.d/` holds the hook that mounts it
